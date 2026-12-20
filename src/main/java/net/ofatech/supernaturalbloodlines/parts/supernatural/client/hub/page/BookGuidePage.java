@@ -48,7 +48,7 @@ public final class BookGuidePage implements HubPageView {
     @Override
     public void render(HubScreen.Frame f) {
         HubPage.Context c = f.view.context();
-        List<String> ids = GuideChapters.forRaces(c.creature(), c.magic(), c.werewolves(), c.enchanted(), c.loadout(), net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("bosses"));
+        List<String> ids = FactionGuideView.withFactions(GuideChapters.forRaces(c.creature(), c.magic(), c.werewolves(), c.enchanted(), c.loadout(), net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("bosses")));
         chapter = GuideLinks.chapterOr(chapter);
         if (chapter == null || !ids.contains(chapter)) {
             chapter = ids.get(0);
@@ -65,11 +65,14 @@ public final class BookGuidePage implements HubPageView {
             if (drawn && on) {
                 f.g.fill(hit.x(), hit.y(), hit.right(), hit.bottom(), (t.accent() & 0xFFFFFF) | 0x22000000);
             }
-            Component name = Component.translatable(GuideChapters.titleKey(id));
+            Component name = FactionGuideView.title(id);
             if (drawn) {
                 f.g.drawString(f.font(), roman(i + 1) + ".", r.x(), y, on ? t.accent() : t.muted(), false);
             }
             BookKit.leader(f, name, marksOpen(i, ids.indexOf(chapter)) ? Component.translatable(BOOK + "reading") : Component.empty(), r.x() + 30, y, r.w() - 30, on ? t.accent() : t.muted());
+            if (drawn && i > 0 && FactionGuideView.is(id) && !FactionGuideView.is(ids.get(i - 1))) {
+                f.g.fill(r.x(), y - 2, r.right(), y - 1, t.muted());
+            }
             String target = "chapter:" + id;
             f.target(target, hit, List.of(name), () -> chapter = id);
             if (drawn && f.focused(target)) {
@@ -80,8 +83,12 @@ public final class BookGuidePage implements HubPageView {
         f.end(y);
 
         Rect s = f.region(BookKit.SIDE);
-        int sy = BookKit.head(f, BookKit.SIDE, Component.translatable(GuideChapters.titleKey(chapter)), null);
-        sy = BookKit.dropCap(f, Component.translatable(GuideChapters.bodyKey(chapter)), s.x(), sy, s.w(), t.ink());
+        int sy = BookKit.head(f, BookKit.SIDE, FactionGuideView.title(chapter), null);
+        if (FactionGuideView.is(chapter)) {
+            sy = FactionGuideView.draw(f, chapter, s.x(), sy, s.w());
+        } else {
+            sy = BookKit.dropCap(f, Component.translatable(GuideChapters.bodyKey(chapter)), s.x(), sy, s.w(), t.ink());
+        }
         if (GuideLinks.CHAPTER.equals(chapter)) {
             Component to = Component.translatable(KEY + "bosses.link");
             // BookKit.link returns the link's width, not a y: taking it for one made the chapter look 90 pixels long and switched its scrolling off
@@ -93,7 +100,7 @@ public final class BookGuidePage implements HubPageView {
         if (at < ids.size() - 1) {
             String next = ids.get(at + 1);
             Component label = Component.translatable(BOOK + "turn");
-            BookKit.link(f, "guide:turn", label, s.right() - f.font().width(label), Math.max(sy + 6, s.bottom() - 12), List.of(Component.translatable(GuideChapters.titleKey(next))),
+            BookKit.link(f, "guide:turn", label, s.right() - f.font().width(label), Math.max(sy + 6, s.bottom() - 12), List.of(FactionGuideView.title(next)),
                     () -> chapter = next);
         }
         f.end(Math.max(sy + 6, s.bottom()));

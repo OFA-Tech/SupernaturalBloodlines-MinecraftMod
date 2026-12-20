@@ -109,6 +109,8 @@ public final class WitchGameTests {
     static void put(GameTestHelper helper, ServerPlayer p, BlockPos at) {
         p.setPos(Vec3.atBottomCenterOf(at).add(0, 1, 0));
         helper.getLevel().addNewPlayer(p);
+        // joining a level is a first join: Guide-API (canSpawnWithBook) hands over Vampirism's guide book, which would fill the empty hand a siphon click needs
+        p.getInventory().clearContent();
     }
 
     private static RecordingPlayer player(Species s, int siphoned, GameTestHelper helper) {

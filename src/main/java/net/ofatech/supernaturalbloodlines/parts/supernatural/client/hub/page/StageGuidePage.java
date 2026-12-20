@@ -25,7 +25,7 @@ public final class StageGuidePage implements HubPageView {
     @Override
     public void render(HubScreen.Frame f) {
         HubPage.Context c = f.view.context();
-        List<String> ids = GuideChapters.forRaces(c.creature(), c.magic(), c.werewolves(), c.enchanted(), c.loadout(), net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("bosses"));
+        List<String> ids = FactionGuideView.withFactions(GuideChapters.forRaces(c.creature(), c.magic(), c.werewolves(), c.enchanted(), c.loadout(), net.ofatech.supernaturalbloodlines.core.EnabledParts.isEnabled("bosses")));
         chapter = GuideLinks.chapterOr(chapter);
         if (chapter == null || !ids.contains(chapter)) {
             chapter = ids.get(0);
@@ -46,10 +46,13 @@ public final class StageGuidePage implements HubPageView {
                 f.g.fill(hit.x(), hit.y(), hit.right(), hit.bottom(), (t.accent() & 0xFFFFFF) | 0x22000000);
                 f.g.fill(hit.x(), hit.y(), hit.x() + 2, hit.bottom(), t.accent());
             }
-            Component name = Component.translatable(GuideChapters.titleKey(id));
+            Component name = FactionGuideView.title(id);
             if (drawn) {
                 f.g.drawString(f.font(), String.format("%02d", i + 1), r.x() + 6, y + 4, t.muted(), false);
                 f.g.drawString(f.font(), net.ofatech.supernaturalbloodlines.shared.hub.kit.TextCache.cut(f.font(), name.getString(), r.w() - 34, f.font()::width), r.x() + 26, y + 4, on ? t.ink() : t.muted(), false);
+                if (i > 0 && FactionGuideView.is(id) && !FactionGuideView.is(ids.get(i - 1))) {
+                    f.g.fill(r.x(), y - 1, r.right(), y, t.muted());
+                }
             }
             String target = "chapter:" + id;
             f.target(target, hit, List.of(name), () -> chapter = id);
@@ -64,15 +67,19 @@ public final class StageGuidePage implements HubPageView {
         int at = ids.indexOf(chapter);
         int sy = f.begin(BookKit.SIDE);
         sy = BookKit.caps(f, Component.translatable(BOOK + "chapter_of", at + 1, ids.size()), s.x(), sy, t.muted());
-        sy = PageKit.title(f, Component.translatable(GuideChapters.titleKey(chapter)), s.x(), sy, s.w(), t.ink());
+        sy = PageKit.title(f, FactionGuideView.title(chapter), s.x(), sy, s.w(), t.ink());
         t.drawRule(f.g, s.x(), sy + 2, s.w());
-        sy = PageKit.wrapped(f, Component.translatable(GuideChapters.bodyKey(chapter)), s.x(), sy + 8, s.w(), t.ink());
-        sy = GuideLinks.after(f, chapter, s, sy);
+        if (FactionGuideView.is(chapter)) {
+            sy = FactionGuideView.draw(f, chapter, s.x(), sy + 8, s.w());
+        } else {
+            sy = PageKit.wrapped(f, Component.translatable(GuideChapters.bodyKey(chapter)), s.x(), sy + 8, s.w(), t.ink());
+            sy = GuideLinks.after(f, chapter, s, sy);
+        }
         f.end(sy);
 
         String prev = at > 0 ? ids.get(at - 1) : null;
         String next = at < ids.size() - 1 ? ids.get(at + 1) : null;
-        Detail.Builder d = Detail.of(Component.translatable(GuideChapters.titleKey(chapter))).body(Component.translatable(BOOK + "updates"));
+        Detail.Builder d = Detail.of(FactionGuideView.title(chapter)).body(Component.translatable(BOOK + "updates"));
         d.action("prev", Component.translatable(BOOK + "previous"), false, prev != null, () -> chapter = prev);
         d.action("next", Component.translatable(BOOK + "next"), true, next != null, () -> chapter = next);
         f.detail(d.build());
