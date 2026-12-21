@@ -36,7 +36,7 @@ public final class GuideLinks {
             GuideNav.query(id.substring("search=".length()));
             return;
         }
-        String section = GuideSections.sectionOf(id);
+        String section = net.ofatech.supernaturalbloodlines.shared.factionguide.BestiaryCatalog.autoIds().contains(id) ? "bestiary" : GuideSections.sectionOf(id);
         if (section == null) {
             return;
         }
