@@ -14,6 +14,11 @@ public final class GuideLinks {
      * book's lore id to open instead, or null. {@code -Dsupernaturalbloodlines.devshots.guide=last:<id>;marks:<id>,<id>} seeds Continue reading and the
      * bookmarks first (the landing page's shot; {@code guide_landing} opens it).
      */
+    /** Development only (the dev shots): a section's filters, see {@link GuideCodex#devFilter}. */
+    public static void devFilter(String section, String spec) {
+        GuideCodex.devFilter(section, spec);
+    }
+
     public static void devChapter(String id, String book) {
         GuideNav.reset();
         for (String part : System.getProperty(net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.DevShots.PROPERTY + ".guide", "").split(";")) {

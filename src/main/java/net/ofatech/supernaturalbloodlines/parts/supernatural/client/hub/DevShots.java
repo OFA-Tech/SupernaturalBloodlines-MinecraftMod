@@ -461,6 +461,16 @@ public final class DevShots {
         if (guide.contains("~list=") && wait == SETTLE_TICKS - 6 && mc.screen instanceof HubScreen hs) {
             hs.devScrollRegion(net.ofatech.supernaturalbloodlines.shared.hub.HubLayout.MAIN, Integer.parseInt(guide.substring(guide.indexOf("~list=") + 6)));
         }
+        // .open=<section/group>,...: the Guide groups open in the shot (written to the shots' own hub client config); empty closes them all
+        String open = System.getProperty(PROPERTY + ".open");
+        if (open != null && wait == SETTLE_TICKS - 8) {
+            HubClientConfig.setGuideOpenGroups(open.isBlank() ? List.of() : List.of(open.split(",")));
+        }
+        // guide_<section>~filter=<found>.<kind>.<sort>.<mod or all>[.pick]: that section's filters set (enum names, lower case), with the mod picker open on .pick
+        if (guide.contains("~filter=") && wait == SETTLE_TICKS - 8) {
+            String spec = guide.substring(guide.indexOf("~filter=") + 8).split("~")[0];
+            net.ofatech.supernaturalbloodlines.parts.supernatural.client.hub.page.GuideLinks.devFilter(guide.substring(6).split("~")[0], spec);
+        }
         // guide_<a>~side=<percent>: the side region scrolled that far (the Grimoire's right page, where its Bestiary grid is)
         if (guide.contains("~side=") && wait == SETTLE_TICKS - 6 && mc.screen instanceof HubScreen hs) {
             hs.devScrollRegion(net.ofatech.supernaturalbloodlines.shared.hub.HubLayout.SIDE, Integer.parseInt(guide.substring(guide.indexOf("~side=") + 6)));

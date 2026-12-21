@@ -205,6 +205,15 @@ final class GuideCodex {
         pageBar(f, v, r.x(), r.bottom() - cutBelow - PageWidgets.H, r.w());
     }
 
+    /** Development only (the dev shots): sets a section's filters from {@code found.kind.sort.mod[.pick]}. */
+    static void devFilter(String section, String spec) {
+        String[] p = spec.split("\\.");
+        Locale r = Locale.ROOT;
+        FILTERS.put(section, new GuideFilter.State(GuideFilter.Found.valueOf(p[0].toUpperCase(r)), p[3].equals("all") ? null : p[3],
+                GuideFilter.Kind.valueOf(p[1].toUpperCase(r)), GuideFilter.Sort.valueOf(p[2].toUpperCase(r)), 0));
+        picking = p.length > 4 && p[4].equals("pick");
+    }
+
     private static GalleryParts.Tab tab(String id, Component label, boolean on, Runnable pick) {
         return new GalleryParts.Tab(id, label, on, true, null, pick);
     }
